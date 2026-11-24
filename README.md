@@ -103,7 +103,7 @@ The live run writes `docs/evaluation_results.md/json`. Until you run it, that fi
    ```toml
    GEMINI_API_KEY = "your_actual_api_key"
    ```
-   (A `[general]` table also works; the app reads either form. Optional: `GEMINI_MODEL`, `GIFTLY_PROMPT_VERSION` via environment are not read from secrets.)
+   (A `[general]` table also works; the app reads either form. Top-level secrets are also exposed as environment variables, so you can optionally add `GEMINI_MODEL = "..."` or `GIFTLY_PROMPT_VERSION = "initial"` the same way.)
 6. **Deploy** and wait for the build.
 7. **Test:** open the URL and run the five cases in `docs/test_cases.md`; also try *Restart*.
 
