@@ -10,12 +10,14 @@ stack traces are never put into messages shown to users.
 import json
 import os
 import re
+import time
 
 from prompts import DEFAULT_PROMPT_VERSION, get_prompts
 from logic.validation import format_budget
 
 DEFAULT_MODEL = "gemini-3.5-flash"  # override with the GEMINI_MODEL environment variable
 REQUEST_TIMEOUT_MS = 45_000
+RETRY_DELAYS = (1.0, 2.0)  # backoff seconds for transient 429/5xx/network errors
 
 
 class LLMError(Exception):
@@ -28,12 +30,20 @@ class LLMError(Exception):
 
 
 class LLMService:
-    def __init__(self, api_key=None, prompt_version=DEFAULT_PROMPT_VERSION, model=None, client=None):
+    def __init__(
+        self,
+        api_key=None,
+        prompt_version=DEFAULT_PROMPT_VERSION,
+        model=None,
+        client=None,
+        retry_delays=RETRY_DELAYS,
+    ):
         self._api_key = api_key
         self._client = client  # injectable for tests
         self.model = model or os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
         self.prompt_version = prompt_version
         self.prompts = get_prompts(prompt_version)
+        self.retry_delays = tuple(retry_delays)
 
     # ----- public API used by the controller -----
 
@@ -70,23 +80,30 @@ class LLMService:
 
     def _generate_json(self, system: str, prompt: str, temperature: float) -> dict:
         client = self._get_client()
-        try:
-            from google.genai import types
+        from google.genai import types
 
-            response = client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=system,
-                    response_mime_type="application/json",
-                    temperature=temperature,
-                ),
-            )
-            text = response.text
-        except LLMError:
-            raise
-        except Exception as exc:  # network, quota, auth ... never leak details
-            raise _translate_exception(exc) from None
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            response_mime_type="application/json",
+            temperature=temperature,
+        )
+        for attempt in range(len(self.retry_delays) + 1):
+            try:
+                response = client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=config,
+                )
+                text = response.text
+                break
+            except LLMError:
+                raise
+            except Exception as exc:  # network, quota, auth ... never leak details
+                translated = _translate_exception(exc)
+                if attempt < len(self.retry_delays) and _is_retryable(exc, translated):
+                    time.sleep(self.retry_delays[attempt])
+                    continue
+                raise translated from None
         return parse_json_response(text)
 
 
@@ -113,6 +130,11 @@ def parse_json_response(text) -> dict:
 def _outer_braces(text: str):
     start, end = text.find("{"), text.rfind("}")
     return text[start:end + 1] if start != -1 and end > start else None
+
+
+def _is_retryable(exc: Exception, translated: LLMError) -> bool:
+    """Retry only transient rate-limit, server-unavailable, or connection/timeout errors."""
+    return translated.kind in ("rate_limit", "unavailable") or isinstance(exc, (ConnectionError, TimeoutError))
 
 
 def _translate_exception(exc: Exception) -> LLMError:

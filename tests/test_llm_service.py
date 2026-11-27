@@ -13,13 +13,15 @@ class FakeResponse:
 
 class FakeModels:
     def __init__(self, outcome):
-        self.outcome, self.calls = outcome, []
+        self.outcomes = list(outcome) if isinstance(outcome, list) else [outcome]
+        self.calls = []
 
     def generate_content(self, **kwargs):
         self.calls.append(kwargs)
-        if isinstance(self.outcome, Exception):
-            raise self.outcome
-        return FakeResponse(self.outcome)
+        item = self.outcomes[min(len(self.calls) - 1, len(self.outcomes) - 1)]
+        if isinstance(item, Exception):
+            raise item
+        return FakeResponse(item)
 
 
 class FakeClient:
@@ -63,7 +65,7 @@ def test_missing_api_key_gives_config_error(state):
 @pytest.mark.parametrize("code,kind", [(401, "auth"), (403, "auth"), (429, "rate_limit"),
                                        (503, "unavailable"), (404, "config"), (400, "unknown")])
 def test_api_errors_are_translated_and_never_leak_details(state, code, kind):
-    service = LLMService(client=FakeClient(ApiError(code)))
+    service = LLMService(client=FakeClient(ApiError(code)), retry_delays=(0, 0))
     with pytest.raises(LLMError) as err:
         service.generate_recommendations(state)
     assert err.value.kind == kind
@@ -71,10 +73,29 @@ def test_api_errors_are_translated_and_never_leak_details(state, code, kind):
 
 
 def test_network_exception_is_friendly(state):
-    service = LLMService(client=FakeClient(ConnectionError("dns failure at 10.0.0.1")))
+    service = LLMService(client=FakeClient(ConnectionError("dns failure at 10.0.0.1")), retry_delays=(0, 0))
     with pytest.raises(LLMError) as err:
         service.extract_info(state, "hi")
     assert "10.0.0.1" not in err.value.user_message
+
+
+def test_transient_errors_retry_and_succeed(state, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr("services.llm_service.time.sleep", sleeps.append)
+    client = FakeClient([ApiError(503), ApiError(429), '{"recipient": "dad"}'])
+    service = LLMService(client=client, retry_delays=(1.0, 2.0))
+    assert service.extract_info(state, "my dad") == {"recipient": "dad"}
+    assert len(client.models.calls) == 3
+    assert sleeps == [1.0, 2.0]
+
+
+@pytest.mark.parametrize("code", [401, 403, 404])
+def test_permanent_errors_do_not_retry(state, code):
+    client = FakeClient(ApiError(code))
+    service = LLMService(client=client, retry_delays=(1.0, 2.0))
+    with pytest.raises(LLMError):
+        service.extract_info(state, "hi")
+    assert len(client.models.calls) == 1
 
 
 def test_prompt_versions_are_separate_and_improved_is_default():
