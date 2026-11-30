@@ -22,6 +22,9 @@ st.set_page_config(page_title="Giftly", page_icon="🎁", layout="centered")
 
 CSS = """
 <style>
+  .stApp {
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.06) 0%, rgba(250, 250, 252, 0) 260px);
+  }
   .block-container {
     max-width: 820px;
     padding: 4.5rem 1rem 2rem 1rem;
@@ -33,34 +36,65 @@ CSS = """
     align-items: center;
     gap: 0.85rem;
   }
+  .giftly-header p {
+    margin: 0 !important;
+  }
   .giftly-logo {
+    display: block;
     width: clamp(48px, 8vw, 62px);
     height: auto;
     border-radius: 8px;
     flex-shrink: 0;
+    transform: translateY(-3px);
   }
   .giftly-title {
     font-size: clamp(1.55rem, 4vw, 2.1rem);
     font-weight: 700;
-    margin: 0;
-    color: #4B3BB5;
-    line-height: 1.2;
+    color: #4338CA;
+    line-height: 1.15;
   }
   .giftly-sub {
-    color: #6B7280;
-    margin: 0.15rem 0 0.25rem 0;
+    color: #5B6478;
+    margin-top: 0.2rem !important;
     font-size: clamp(0.9rem, 2.2vw, 1rem);
   }
+
+  /* Subtle bluish-purple accent on Restart button */
+  button[kind="secondary"] {
+    border-color: rgba(99, 102, 241, 0.35);
+    background-color: #F5F3FF;
+    color: #4338CA;
+  }
+  button[kind="secondary"]:hover {
+    border-color: #6366F1;
+    background-color: #EEF2FF;
+    color: #3730A3;
+  }
+
+  /* Subtle bluish-purple tint on chat messages & gift cards */
+  [data-testid="stChatMessage"] {
+    background: rgba(238, 242, 255, 0.35);
+    border: 1px solid rgba(99, 102, 241, 0.14);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+  }
+  [data-testid="stChatMessage"] [data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: rgba(99, 102, 241, 0.24) !important;
+    background: linear-gradient(180deg, rgba(238, 242, 255, 0.55) 0%, #FFFFFF 45%);
+    border-radius: 12px;
+  }
+
   .gift-num {
     font-size: .75rem;
     font-weight: 700;
     letter-spacing: .08em;
-    color: #7C5CFC;
+    color: #5B5FEF;
   }
   .gift-price {
     display: inline-block;
-    background: #F1EFFB;
-    color: #4B3BB5;
+    background: #EEF2FF;
+    color: #4338CA;
+    border: 1px solid rgba(99, 102, 241, 0.2);
     border-radius: 999px;
     padding: .15rem .7rem;
     font-size: .85rem;
@@ -73,6 +107,7 @@ CSS = """
     font-size: 1.05rem;
     font-weight: 650;
     margin: .15rem 0 .35rem 0;
+    color: #1E1B4B;
     overflow-wrap: anywhere;
   }
   .gift-label {
