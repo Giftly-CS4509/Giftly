@@ -109,6 +109,9 @@ CSS = """
 
   /* Mobile: stack header/Restart button cleanly and enlarge touch targets */
   @media (max-width: 640px) {
+    .giftly-header {
+      margin-bottom: 0.75rem;
+    }
     [data-testid="stHorizontalBlock"] {
       flex-direction: column !important;
       align-items: stretch !important;
