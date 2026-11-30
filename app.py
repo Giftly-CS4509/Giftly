@@ -96,25 +96,27 @@ CSS = """
       padding: 4.25rem 0.75rem 1.5rem 0.75rem;
     }
     [data-testid="stChatMessage"] [data-testid="stHorizontalBlock"] {
-      flex-direction: column;
-      gap: 0.75rem;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.75rem !important;
     }
     [data-testid="stChatMessage"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
       width: 100% !important;
-      flex: 1 1 100% !important;
+      flex: 0 0 auto !important;
       min-width: 100% !important;
     }
   }
 
-  /* Small mobile: stack header/Restart button and enlarge touch targets */
-  @media (max-width: 480px) {
+  /* Mobile: stack header/Restart button cleanly and enlarge touch targets */
+  @media (max-width: 640px) {
     [data-testid="stHorizontalBlock"] {
-      flex-direction: column;
-      gap: 0.5rem;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.75rem !important;
     }
     [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
       width: 100% !important;
-      flex: 1 1 100% !important;
+      flex: 0 0 auto !important;
       min-width: 100% !important;
     }
     button[kind="secondary"] {
