@@ -2,6 +2,7 @@
 
 Run locally:  streamlit run app.py
 """
+import base64
 import os
 
 import streamlit as st
@@ -27,6 +28,17 @@ CSS = """
   }
   #MainMenu, footer {visibility: hidden;}
 
+  .giftly-header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .giftly-logo {
+    width: clamp(48px, 8vw, 62px);
+    height: auto;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
   .giftly-title {
     font-size: clamp(1.55rem, 4vw, 2.1rem);
     font-weight: 700;
@@ -161,6 +173,16 @@ def _escape(text: str) -> str:
     return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def _logo_data_uri() -> str:
+    logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "uqu_logo.png")
+    try:
+        with open(logo_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("ascii")
+        return f"data:image/png;base64,{encoded}"
+    except OSError:
+        return ""
+
+
 def render_message(message: dict):
     with st.chat_message(message["role"], avatar="🎁" if message["role"] == "assistant" else None):
         if message.get("error"):
@@ -177,8 +199,18 @@ def main():
 
     title_col, button_col = st.columns([4, 1], vertical_alignment="center")
     with title_col:
-        st.markdown("<p class='giftly-title'>🎁 Giftly</p>", unsafe_allow_html=True)
-        st.markdown("<p class='giftly-sub'>AI Gift Recommendation Assistant</p>", unsafe_allow_html=True)
+        logo_uri = _logo_data_uri()
+        logo_html = (
+            f"<img src='{logo_uri}' alt='Umm Al-Qura University' class='giftly-logo' />"
+            if logo_uri
+            else ""
+        )
+        st.markdown(
+            f"<div class='giftly-header'>{logo_html}"
+            "<div><p class='giftly-title'>🎁 Giftly</p>"
+            "<p class='giftly-sub'>AI Gift Recommendation Assistant</p></div></div>",
+            unsafe_allow_html=True,
+        )
     with button_col:
         if st.button("Restart", help="Clear the conversation and start over", use_container_width=True):
             reset_state(st.session_state)
