@@ -21,15 +21,94 @@ st.set_page_config(page_title="Giftly", page_icon="🎁", layout="centered")
 
 CSS = """
 <style>
-  .block-container {max-width: 760px; padding-top: 2rem;}
+  .block-container {
+    max-width: 820px;
+    padding: 1.5rem 1rem 2rem 1rem;
+  }
   #MainMenu, footer {visibility: hidden;}
-  .giftly-title {font-size: 2.1rem; font-weight: 700; margin: 0; color: #4B3BB5;}
-  .giftly-sub {color: #6B7280; margin: 0 0 .25rem 0;}
-  .gift-num {font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: #7C5CFC;}
-  .gift-price {display: inline-block; background: #F1EFFB; color: #4B3BB5; border-radius: 999px;
-               padding: .1rem .7rem; font-size: .85rem; font-weight: 600; margin-bottom: .4rem;}
-  .gift-card-title {font-size: 1.05rem; font-weight: 650; margin: .1rem 0 .3rem 0;}
-  .gift-label {font-size: .8rem; font-weight: 600; color: #6B7280; margin-top: .5rem;}
+
+  .giftly-title {
+    font-size: clamp(1.55rem, 4vw, 2.1rem);
+    font-weight: 700;
+    margin: 0;
+    color: #4B3BB5;
+    line-height: 1.2;
+  }
+  .giftly-sub {
+    color: #6B7280;
+    margin: 0.15rem 0 0.25rem 0;
+    font-size: clamp(0.9rem, 2.2vw, 1rem);
+  }
+  .gift-num {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #7C5CFC;
+  }
+  .gift-price {
+    display: inline-block;
+    background: #F1EFFB;
+    color: #4B3BB5;
+    border-radius: 999px;
+    padding: .15rem .7rem;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: .45rem;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .gift-card-title {
+    font-size: 1.05rem;
+    font-weight: 650;
+    margin: .15rem 0 .35rem 0;
+    overflow-wrap: anywhere;
+  }
+  .gift-label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: #6B7280;
+    margin-top: .5rem;
+  }
+
+  /* Ensure chat text and copyable gift message wrap cleanly on narrow screens */
+  [data-testid="stChatMessage"] p,
+  [data-testid="stCode"] pre {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  /* Tablet & mobile: stack 3-column gift cards vertically inside chat bubbles */
+  @media (max-width: 768px) {
+    .block-container {
+      padding: 1rem 0.75rem 1.5rem 0.75rem;
+    }
+    [data-testid="stChatMessage"] [data-testid="stHorizontalBlock"] {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    [data-testid="stChatMessage"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+      width: 100% !important;
+      flex: 1 1 100% !important;
+      min-width: 100% !important;
+    }
+  }
+
+  /* Small mobile: stack header/Restart button and enlarge touch targets */
+  @media (max-width: 480px) {
+    [data-testid="stHorizontalBlock"] {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+      width: 100% !important;
+      flex: 1 1 100% !important;
+      min-width: 100% !important;
+    }
+    button[kind="secondary"] {
+      min-height: 44px;
+    }
+  }
 </style>
 """
 
