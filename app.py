@@ -23,7 +23,7 @@ CSS = """
 <style>
   .block-container {
     max-width: 820px;
-    padding: 1.5rem 1rem 2rem 1rem;
+    padding: 4.5rem 1rem 2rem 1rem;
   }
   #MainMenu, footer {visibility: hidden;}
 
@@ -81,7 +81,7 @@ CSS = """
   /* Tablet & mobile: stack 3-column gift cards vertically inside chat bubbles */
   @media (max-width: 768px) {
     .block-container {
-      padding: 1rem 0.75rem 1.5rem 0.75rem;
+      padding: 4.25rem 0.75rem 1.5rem 0.75rem;
     }
     [data-testid="stChatMessage"] [data-testid="stHorizontalBlock"] {
       flex-direction: column;
